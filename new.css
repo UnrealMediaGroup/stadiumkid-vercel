@@ -76,3 +76,6 @@ dialog{width:calc(100vw - 16px);max-width:none;padding:8px}
 .guide{grid-template-columns:1fr}
 .guide figure{max-width:260px}
 }
+.mini{pointer-events:none}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1 0 auto}
+@media(max-width:350px){.nav{gap:6px}.logo img+img{width:88px}.nav .btn{padding:12px 10px}#menu{padding:0 10px}}
