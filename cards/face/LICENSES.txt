@@ -1,0 +1,10 @@
+Photo tool: other people's open source work used in this folder
+
+ort.js, ort.wasm          ONNX Runtime Web, Microsoft. MIT. https://github.com/microsoft/onnxruntime
+                          ort.js: one unused import removed so the file stands on its own.
+u2netp.onnx               U-2-Net (small model), Xuebin Qin and others. Apache-2.0. https://github.com/xuebinqin/U-2-Net
+face_detection*           MediaPipe Face Detection, Google. Apache-2.0. https://github.com/google-ai-edge/mediapipe
+                          The two *_wasm_bin.js files: three functions rewritten so they work without eval.
+heic.js, heic-worker.js   heic-to, which includes libheif. LGPL-3.0. https://github.com/hoppergee/heic-to
+                          The worker code that heic.js carried as text is saved, unchanged, as heic-worker.js,
+                          and heic.js loads that file. Both stay separate files, so they can be replaced.
