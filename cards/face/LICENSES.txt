@@ -8,3 +8,6 @@ face_detection*           MediaPipe Face Detection, Google. Apache-2.0. https://
 heic.js, heic-worker.js   heic-to, which includes libheif. LGPL-3.0. https://github.com/hoppergee/heic-to
                           The worker code that heic.js carried as text is saved, unchanged, as heic-worker.js,
                           and heic.js loads that file. Both stay separate files, so they can be replaced.
+
+u2netp.onnx here stores the same weights in 12 bits per number (web/shrink.py, from web/u2netp-original.onnx).
+z/ holds ort.wasm, u2netp.onnx and the SIMD face wasm packed with brotli; the site serves them with Content-Encoding: br.

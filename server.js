@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const quote = require('./api/quote.js');
+const order = require('./api/order.js');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 5000;
@@ -20,20 +21,41 @@ const TYPES = {
   mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', wasm: 'application/wasm', onnx: 'application/octet-stream',
 };
 const SHOP = /^\/(shop|hall-of-fame|superstar-set|rookie|birthday|grandparents)$/;
-const PAGES = { '/studio': 'make.html', '/locker': 'make.html', '/sports': 'designs.html', '/teams': 'teams.html', '/walk-up-song': 'songs.html', '/help': 'help.html', '/photo-guide': 'guide.html' };
-const MOVED = { '/privacy': '/help#privacy', '/terms': '/help#terms', '/delivery': '/help#delivery', '/proofs': '/studio', '/cart': '/studio', '/checkout': '/studio', '/order-status': '/studio' };
+const PAGES = { '/order': 'order.html', '/order/thanks': 'thanks.html', '/studio': 'make.html', '/locker': 'locker.html', '/sports': 'designs.html', '/teams': 'teams.html', '/walk-up-song': 'songs.html', '/help': 'help.html', '/photo-guide': 'guide.html' };
+const MOVED = { '/privacy': '/help#privacy', '/terms': '/help#terms', '/delivery': '/help#delivery', '/proofs': '/studio', '/cart': '/order', '/checkout': '/order', '/order-status': '/locker', '/designs': '/sports' };
 // Never sent to a visitor: this server, the config files and the endpoint's source.
-const PRIVATE = /^\/(server\.js|package(-lock)?\.json|vercel\.json|README\.md|replit\.nix|api\/|node_modules\/)|\/\./i;
+const PRIVATE = /^\/(server\.js|package(-lock)?\.json|vercel\.json|README\.md|replit\.nix|api\/|launch\/|node_modules\/)|\/\./i;
 const DAY = 'public, max-age=86400, stale-while-revalidate=604800';
 const CACHE = [
   [/^\/assets\/.*\.woff2$/, 'public, max-age=31536000, immutable'],
-  [/^\/(art|brand|film|audio|cards\/(art|kids|pic))\//, DAY],
+  [/^\/(art|brand|film|audio|photo|gift|guide|cards\/(art|kids|pic))\//, DAY],
   [/^\/cards\/(fonts|logo|tx|six-art|face)\//, 'public, max-age=2592000'],
   [/^\/show\/.*\.(webp|jpg|mp4|m4a|vtt)$/, DAY],
   [/^\/assets\/looks\//, DAY],
   [/^\/(icon\.svg|favicon\.ico|apple-touch-icon\.png)$/, DAY],
 ];
 const packed = new Map();
+
+// ---- Ordering switched on for a test run on this computer: ORDERS_OPEN=1 ORDER_BACKEND=demo node server.js ----
+// The files on disk always say ordering is closed. With the switch on, pages are sent with the wording in
+// launch/open-copy.json swapped in, so the open site can be tried without changing what would be published.
+const OPEN = process.env.ORDERS_OPEN === '1' && !process.env.VERCEL;
+const DEMO = OPEN && process.env.ORDER_BACKEND === 'demo' ? require('./launch/backend-demo.js') : null;
+const COPY = OPEN ? JSON.parse(fs.readFileSync(path.join(ROOT, 'launch', 'open-copy.json'), 'utf8')).rules : [];
+const fits = (rule, name) => rule.in.some(g => g === name || (g.startsWith('*') && name.endsWith(g.slice(1))));
+function opened(file, buf) {
+  const name = path.basename(file);
+  let s = buf.toString('utf8');
+  for (const r of COPY) if (fits(r, name)) s = s.split(r.from).join(r.to);
+  return Buffer.from(s);
+}
+if (OPEN) {
+  const files = fs.readdirSync(ROOT).filter(f => /\.(html|js)$/.test(f) && f !== 'server.js');
+  const text = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]));
+  const lost = COPY.filter(r => !files.some(f => fits(r, f) && text[f].includes(r.from)));
+  console.log(`Ordering is ON for this test run (${COPY.length} wording changes${lost.length ? ', ' + lost.length + ' NOT FOUND' : ''}).`);
+  for (const r of lost) console.log('  not found: ' + r.from.slice(0, 90));
+}
 
 function baseHeaders(res, p) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -52,8 +74,16 @@ function sendFile(req, res, file, status) {
   res.setHeader('Last-Modified', stamp);
   if (status === 200 && req.headers['if-modified-since'] === stamp) { res.writeHead(304); return res.end(); }
   const head = req.method === 'HEAD';
+  // The photo tool's packed files are already brotli: send them as they are.
+  if (file.includes(path.join('cards', 'face', 'z') + path.sep)) { res.writeHead(status, { 'Content-Encoding': 'br', 'Content-Length': st.size }); return head ? res.end() : fs.createReadStream(file).pipe(res); }
   // Text, and the photo tool's large model files, are sent compressed.
   const text = /^(text\/|application\/json|image\/svg|application\/wasm)/.test(type) || /^(onnx|tflite|binarypb|data)$/.test(ext);
+  if (OPEN && (ext === 'html' || ext === 'js') && path.dirname(file) === ROOT) {
+    const body = opened(file, fs.readFileSync(file));
+    res.removeHeader('Last-Modified'); res.setHeader('Cache-Control', 'no-store');
+    res.writeHead(status, { 'Content-Length': body.length });
+    return res.end(head ? undefined : body);
+  }
   if (text && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     const key = file + ':' + st.mtimeMs;
     if (!packed.has(key)) packed.set(key, zlib.gzipSync(fs.readFileSync(file)));
@@ -112,16 +142,37 @@ function relay(req, res, target) {
   out.end();
 }
 
-function runQuote(req, res) {
+// Runs one of the api/ files the way the public host would: a parsed body, a query, status() and json().
+function run(handler, req, res, max) {
   const chunks = []; let size = 0;
-  req.on('data', c => { size += c.length; if (size <= 1024) chunks.push(c); });
-  req.on('end', () => {
-    const raw = Buffer.concat(chunks).toString('utf8');
-    Object.defineProperty(req, 'body', { get() { return raw ? JSON.parse(raw) : undefined; } });
+  req.on('data', c => { size += c.length; if (size <= max) chunks.push(c); });
+  req.on('end', async () => {
+    const raw = size <= max ? Buffer.concat(chunks) : Buffer.alloc(0);
+    req.raw = raw; req.tooBig = size > max;
+    req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+    Object.defineProperty(req, 'body', { get() { return raw.length ? JSON.parse(raw.toString('utf8')) : undefined; } });
     res.status = code => { res.statusCode = code; return res; };
     res.json = data => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(data)); };
-    try { quote(req, res); } catch { if (!res.headersSent) res.statusCode = 500; res.end(); }
+    try { await handler(req, res); } catch { if (!res.headersSent) res.statusCode = 500; res.end(); }
   });
+}
+// The test backend's two extra steps: take the photo, and a pretend payment page. Never on the public host.
+async function demoPhoto(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'PUT') return res.status(405).json({ error: 'Not allowed' });
+  const type = (req.headers['content-type'] || '').split(';')[0].trim();
+  if (req.tooBig) return res.status(413).json({ error: 'That photo is too large to send.' });
+  if (!/^image\/(png|webp|jpeg)$/.test(type) || req.raw.length < 100) return res.status(415).json({ error: 'That photo could not be read.' });
+  return (await DEMO.photo(req.query.o, req.query.k || '', req.raw, type)) ? res.status(200).json({ ok: true }) : res.status(404).json({ error: 'We couldn’t find that order.' });
+}
+async function demoPay(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed' });
+  let b; try { b = req.body || {}; } catch { b = {}; }
+  const o = await DEMO.pay(String(b.o || ''), String(b.k || ''));
+  if (!o) return res.status(404).json({ error: 'We couldn’t find that order.' });
+  if (o.error) return res.status(409).json({ error: 'The photo for this order did not arrive. Go back and try again.' });
+  return res.status(200).json({ next: `/order/thanks?o=${o.id}&k=${o.key}` });
 }
 
 http.createServer((req, res) => {
@@ -129,14 +180,19 @@ http.createServer((req, res) => {
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end(); }
   if (p.includes('\0') || p.includes('..')) { res.writeHead(400); return res.end(); }
   baseHeaders(res, p);
-  if (p === '/api/quote') return runQuote(req, res);
+  if (p === '/api/quote') return run(quote, req, res, 1024);
+  if (p === '/api/order') return run(order, req, res, 16384);
+  if (DEMO && p === '/api/demo/photo') return run(demoPhoto, req, res, 8 * 1024 * 1024);
+  if (DEMO && p === '/api/demo/pay') return run(demoPay, req, res, 1024);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
   if (MOVED[p]) { res.writeHead(307, { Location: MOVED[p] }); return res.end(); }
+  if (DEMO && p === '/pay-demo') return sendFile(req, res, path.join(ROOT, 'launch', 'pay.html'), 200);
+  if (DEMO && p === '/pay-demo.js') return sendFile(req, res, path.join(ROOT, 'launch', 'pay.js'), 200);
   if (PRIVATE.test(p)) return notFound(req, res);
 
   const file = path.join(ROOT, p === '/' ? 'index.html' : p);
   if (file.startsWith(ROOT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return sendFile(req, res, file, 200);
-  if (SHOP.test(p)) return sendFile(req, res, path.join(ROOT, 'index.html'), 200);
+  if (SHOP.test(p)) { const own = path.join(ROOT, p.slice(1) + '.html'); return sendFile(req, res, fs.existsSync(own) ? own : path.join(ROOT, 'index.html'), 200); }
   if (PAGES[p]) return sendFile(req, res, path.join(ROOT, PAGES[p]), 200);
   if (p === '/show/unboxing.mp4') return relay(req, res, FILM);
   if (/^\/(assets|models|players)\//.test(p)) {

@@ -1,5 +1,6 @@
 // The public preview may quote a set. No order, payment or customer record is created.
-const prices = Object.freeze({rookie:2999,superstar:5999,hall:9999});
+const {SETS} = require('./_shop.js');
+const prices = Object.freeze(Object.fromEntries(Object.entries(SETS).map(([k,v])=>[k,v.cents])));
 module.exports = function quote(req,res) {
  res.setHeader('Cache-Control','no-store');
  res.setHeader('Allow','POST');

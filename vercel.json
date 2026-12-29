@@ -1,1 +1,210 @@
-{"framework": null, "buildCommand": "", "installCommand": "", "outputDirectory": ".", "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Referrer-Policy", "value": "no-referrer"}, {"key": "X-Content-Type-Options", "value": "nosniff"}]}, {"source": "/assets/(.*)\\.woff2", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}, {"source": "/cards/(fonts|logo|tx|six-art|face)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]}, {"source": "/cards/(art|kids|pic)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}, {"source": "/(art|brand|film)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}, {"source": "/show/(.*)\\.(webp|jpg|mp4|m4a|vtt)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}, {"source": "/assets/looks/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}, {"source": "/(icon.svg|favicon.ico|apple-touch-icon.png)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}, {"source": "/audio/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}], "rewrites": [{"source": "/show/unboxing.mp4", "destination": "https://d8j0ntlcm91z4.cloudfront.net/user_39gpDpVR13jUsxEVCRIxTlamScD/hf_20261226_071639_ea42e871-cf25-45d3-89e9-aa46d1b17b7a.mp4"}, {"source": "/:page(shop|hall-of-fame|superstar-set|rookie|birthday|grandparents)", "destination": "/index.html"}, {"source": "/:page(studio|locker)", "destination": "/make.html"}, {"source": "/sports", "destination": "/designs.html"}, {"source": "/teams", "destination": "/teams.html"}, {"source": "/walk-up-song", "destination": "/songs.html"}, {"source": "/help", "destination": "/help.html"}, {"source": "/photo-guide", "destination": "/guide.html"}, {"source": "/assets/:path*", "destination": "https://stadiumkid.com/assets/:path*"}, {"source": "/models/:path*", "destination": "https://stadiumkid.com/models/:path*"}, {"source": "/players/:path*", "destination": "https://stadiumkid.com/players/:path*"}], "redirects": [{"source": "/privacy", "destination": "/help#privacy", "permanent": false}, {"source": "/terms", "destination": "/help#terms", "permanent": false}, {"source": "/delivery", "destination": "/help#delivery", "permanent": false}, {"source": "/:page(proofs|cart|checkout|order-status)", "destination": "/studio", "permanent": false}]}
+{
+ "framework": null,
+ "buildCommand": "",
+ "installCommand": "",
+ "outputDirectory": ".",
+ "headers": [
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    },
+    {
+     "key": "Referrer-Policy",
+     "value": "no-referrer"
+    },
+    {
+     "key": "X-Content-Type-Options",
+     "value": "nosniff"
+    }
+   ]
+  },
+  {
+   "source": "/assets/(.*)\\.woff2",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/cards/(fonts|logo|tx|six-art|face)/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=2592000"
+    }
+   ]
+  },
+  {
+   "source": "/cards/(art|kids|pic)/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/(art|brand|film|photo|gift|guide)/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/show/(.*)\\.(webp|jpg|mp4|m4a|vtt)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/assets/looks/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/(icon.svg|favicon.ico|apple-touch-icon.png)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/audio/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/cards/face/z/(.*)",
+   "headers": [
+    {
+     "key": "Content-Encoding",
+     "value": "br"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=2592000, no-transform"
+    }
+   ]
+  }
+ ],
+ "rewrites": [
+  {
+   "source": "/show/unboxing.mp4",
+   "destination": "https://d8j0ntlcm91z4.cloudfront.net/user_39gpDpVR13jUsxEVCRIxTlamScD/hf_20261226_071639_ea42e871-cf25-45d3-89e9-aa46d1b17b7a.mp4"
+  },
+  {
+   "source": "/:page(shop|hall-of-fame|superstar-set|rookie|birthday|grandparents)",
+   "destination": "/:page.html"
+  },
+  {
+   "source": "/order",
+   "destination": "/order.html"
+  },
+  {
+   "source": "/order/thanks",
+   "destination": "/thanks.html"
+  },
+  {
+   "source": "/studio",
+   "destination": "/make.html"
+  },
+  {
+   "source": "/locker",
+   "destination": "/locker.html"
+  },
+  {
+   "source": "/sports",
+   "destination": "/designs.html"
+  },
+  {
+   "source": "/teams",
+   "destination": "/teams.html"
+  },
+  {
+   "source": "/walk-up-song",
+   "destination": "/songs.html"
+  },
+  {
+   "source": "/help",
+   "destination": "/help.html"
+  },
+  {
+   "source": "/photo-guide",
+   "destination": "/guide.html"
+  },
+  {
+   "source": "/assets/:path*",
+   "destination": "https://stadiumkid.com/assets/:path*"
+  },
+  {
+   "source": "/models/:path*",
+   "destination": "https://stadiumkid.com/models/:path*"
+  },
+  {
+   "source": "/players/:path*",
+   "destination": "https://stadiumkid.com/players/:path*"
+  }
+ ],
+ "redirects": [
+  {
+   "source": "/designs",
+   "destination": "/sports",
+   "permanent": false
+  },
+  {
+   "source": "/privacy",
+   "destination": "/help#privacy",
+   "permanent": false
+  },
+  {
+   "source": "/terms",
+   "destination": "/help#terms",
+   "permanent": false
+  },
+  {
+   "source": "/delivery",
+   "destination": "/help#delivery",
+   "permanent": false
+  },
+  {
+   "source": "/proofs",
+   "destination": "/studio",
+   "permanent": false
+  },
+  {
+   "source": "/:page(cart|checkout)",
+   "destination": "/order",
+   "permanent": false
+  },
+  {
+   "source": "/order-status",
+   "destination": "/locker",
+   "permanent": false
+  }
+ ],
+ "functions": {
+  "api/order.js": {
+   "includeFiles": "sets.js"
+  }
+ }
+}
