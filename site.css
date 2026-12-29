@@ -1,0 +1,260 @@
+/* Shared layer, loaded last on every page: one header, one footer, readable small text. */
+
+/* Preview notice: same strip on every page. It scrolls away; only the nav row stays pinned. */
+header .notice{background:#091932;color:#f8efdc;display:flex;align-items:center;justify-content:center;text-align:center;min-height:26px;padding:3px 12px;font:600 12px/1.3 DM,"DM Sans Variable",Arial,sans-serif}
+body>header{top:-26px}
+#root header.top{top:-26px}
+@media(max-width:760px){header .notice{min-height:22px;padding-block:2px}body>header,#root header.top{top:-22px}}
+
+/* Inner pages: same logo, link weight and buttons as the home header. */
+#root header.top .logo{gap:6px}
+#root header.top .logo .ic{display:block;width:38px;height:38px;transform:rotate(-5deg)}
+#root header.top .logo .wm{width:132px;height:auto}
+#root header.top .links a{font-size:15px;font-weight:700}
+#root header.top .cart-link{border:1px solid #bfc7d3;border-radius:30px;background:#fff;padding:8px 14px;font-size:15px;font-weight:700}
+#root header.top .nav-cta{background:#1649c7;color:#fff;border-radius:10px;font-weight:750;border-color:#1649c7}
+#root header.top .nav-cta:hover{background:#0b368e}
+#root header.top .menu{border:1px solid #c8cdd4;border-radius:30px;padding:8px 14px;min-height:44px;font-weight:700;background:none}
+@media(max-width:760px){
+ #root header.top .logo{gap:3px}
+ #root header.top .logo .ic{width:28px;height:28px}
+ #root header.top .logo .wm{width:99px}
+ #root header.top .cart-link{border:0;background:none;padding:8px 4px;font-size:14px}
+ #root header.top .menu{font-size:14px}
+}
+@media(max-width:380px){#root header.top .logo .wm{width:88px}}
+
+/* Footer: the same four columns on every page. */
+footer .wrap.foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;align-items:start;padding:56px 0 48px;font-size:16px}
+#root footer .wrap{grid-template-columns:1.6fr 1fr 1fr 1fr}
+footer .foot .flogo{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+footer .foot img{width:auto;margin:0}
+footer .foot .about p{margin:0 0 10px;max-width:36ch;color:#ccd6e8;line-height:1.5}
+footer .foot h2,#root footer h2{font:900 22px/1.3 Big,"Big Shoulders Display",StadiumDisplay,"Barlow Condensed",sans-serif;letter-spacing:.01em;text-transform:none;color:#fff;margin:0}
+footer .foot ul{list-style:none;margin:6px 0 0;padding:0}
+footer .foot nav a{display:inline-flex;justify-content:flex-start;align-items:center;min-height:44px;min-width:44px;color:#ccd6e8;text-decoration:none}
+footer .foot nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+footer .foot a:focus-visible{outline:3px solid #ffd16e;outline-offset:3px}
+@media(max-width:900px){
+ footer .wrap.foot,#root footer .wrap{grid-template-columns:1fr 1fr;gap:30px 20px}
+ footer .wrap.foot .about,#root footer .wrap .about{grid-column:1/-1}
+ footer .wrap.foot{padding:40px 0 36px}
+}
+
+/* Home menu: the page link in the nav reads like the others. */
+#nav a[href^="/"]{white-space:nowrap}
+footer .foot nav{display:block}
+footer .foot li{list-style:none;padding:0;margin:0;background:none}
+footer .foot li::before,footer .foot li::after{content:none}
+footer .foot nav a{font-weight:400;font-size:16px;padding:0}
+
+/* Inner pages: headings in the same display face as the home page. */
+#root main h1,#root main h2,#root .sf-main h1,#root .sf-main h2{font-family:StadiumDisplay,"Big Shoulders Display",Big,sans-serif;font-style:normal;font-weight:900;letter-spacing:-.02em}
+
+/* Inner page heroes sit on the light background now; their text was still set for the old dark one. */
+#root main .hero .pitch h1{color:#091932}
+#root main .hero .pitch p,#root main .hero .pitch p strong,#root main .hero .pitch p b{color:#293a52}
+#root main .hero .pitch p strong,#root main .hero .pitch p b{color:#091932}
+#root main .hero .btn.line{color:#091932;border-color:#aab4c3;background:#fff}
+#root main .hero .btn.line:hover{border-color:#174ace}
+#root main .hero figcaption,#root main .hero .fine,#root main .hero small{color:#4d5d78}
+#root main .hero .btn.line{box-shadow:inset 0 0 0 1.5px #aab4c3}
+#root main .hero .btn.volt{background:#1649c7;color:#fff}
+#root main .hero .btn.volt:hover{background:#0b368e}
+
+/* /shop: the sets lead the page. */
+.shopPage #sets{padding-top:clamp(28px,5vw,56px)}
+.shopPage #shopTitle{font:900 clamp(40px,7.2vw,76px)/.98 Big,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:8px 0 10px;color:#091932}
+.shopPage #shopTitle em{font-style:normal;color:#174ace}
+.shopPage .shopLead{max-width:56ch;margin:0 0 22px;color:#364968;font-size:17px;line-height:1.5}
+.setTable{margin:34px 0 18px;overflow-x:auto;border:1px solid #d3deed;border-radius:16px;background:#fff}
+.setTable table{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+.setTable caption{text-align:left;padding:16px 18px 6px;font:900 24px/1.2 Big,"Arial Narrow",sans-serif;text-transform:uppercase;color:#091932}
+.setTable th,.setTable td{padding:13px 18px;text-align:left;border-top:1px solid #e3e9f2;vertical-align:top}
+.setTable thead th{border-top:0;font-size:16px;color:#091932}
+.setTable thead td{border-top:0}
+.setTable tbody th{font-weight:600;color:#364968;width:34%}
+.setTable td{color:#091932;font-weight:600}
+.setTable td.no{color:#5d6b82;font-weight:400}
+.setTable a{color:#1544b4;font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.setTable:focus-visible{outline:3px solid #154bcb;outline-offset:3px}
+@media(max-width:760px){.setTable th,.setTable td{padding:11px 12px}.setTable table{font-size:14px}.setTable caption{padding:14px 12px 4px}}
+.shopPage #compareAtSets{display:none}
+@media(max-width:760px){
+ .setTable table{min-width:0;table-layout:fixed;font-size:13.5px}
+ .setTable tbody th,.setTable thead td{width:31%}
+ .setTable th,.setTable td{padding:10px 8px;overflow-wrap:anywhere}
+ .setTable thead th{font-size:14px}
+ .setTable a{font-size:13.5px}
+}
+@media(max-width:760px){
+ .setTable tbody th,.setTable thead td{width:27%}
+ .setTable th,.setTable td{overflow-wrap:normal;word-break:normal}
+ .setTable thead th{font-size:13px}
+}
+.srOnly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Nothing on the site reads below 12 px. */
+@media(max-width:760px){
+ html body .label{font-size:12px;letter-spacing:.1em}
+ html body #heroPhoto span,html body .starters label small,html body .sceneLabel,html body .cycleLook small,html body .giftArt span{font-size:12px}
+}
+#root .trialIntro small,#root .sf-proof-card .sf-proof-top span,#root .selected-look small{font-size:12px}
+
+/* Tap targets: 44 px tall, including links inside sentences. */
+html body .noteJump{display:inline-block;padding:12px 0;margin:-12px 0}
+html body #watch{min-height:44px}
+#root #help p a,#root main p>a:only-child{display:inline-block;padding:11px 0;margin:-11px 0}
+#root footer .funnel-consent{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer}
+#root footer .funnel-consent input{flex:none;width:22px;height:22px;margin:0;accent-color:#ffd16e}
+
+/* Builder on phones: the Next button stays in reach while the step scrolls. */
+@media(max-width:760px){
+ #root .studio .panel .btn.next{position:sticky;bottom:10px;z-index:6;box-shadow:0 0 0 4px #faf9f5,0 10px 26px #0919323d}
+}
+html body .noteJump{display:inline;padding:0;margin:0}
+html body .noteJump:after{inset:-13px 0}
+.sceneLabel,.giftArt span,.cycleLook small,#heroPhoto span,.starters label small,.words .label,#position,#caption{font-size:12px!important}
+
+/* Inner pages hold a full screen for their content, so the footer never jumps while a page fills in. */
+#root main,#root .sf-main{min-height:100vh;min-height:100svh}
+
+
+/* Second pass, after the independent review. */
+
+/* /shop is a compare page: sets, table, questions. The home hero and story sections stay on the home page. */
+.shopPage main>.hero,.shopPage #included,.shopPage #memory,.shopPage #designs,.shopPage #how{display:none}
+.shopPage main{display:flex;flex-direction:column}
+.shopPage #sets{order:-1}
+
+/* Builder, desktop, before a photo: form and sample card side by side instead of a 104 px sliver. */
+@media(min-width:1100px){
+ #root main.bench:has(>.selected-look){grid-template-columns:minmax(0,680px) minmax(0,380px);justify-content:center;gap:32px}
+ #root main.bench:has(>.selected-look)>.panel{grid-column:1;grid-row:1}
+ #root main.bench:has(>.selected-look)>.selected-look{grid-column:2;grid-row:1;align-self:start;width:auto}
+}
+
+/* Builder on phones: Next sits in a solid bar, never floating over fields. */
+@media(max-width:760px){
+ #root .studio .panel .btn.next{bottom:12px;box-shadow:0 0 0 12px #fff,0 -13px 0 0 #dfe5ee,0 -22px 22px -10px #0919321f}
+ #root .studio .panel label.check{min-height:48px;align-items:center}
+ #root .studio .panel label.check input{flex:none;width:26px;height:26px}
+}
+#root .setReview .compareLink{min-height:44px;display:flex;align-items:center;justify-content:center}
+#root input[type=checkbox]{min-width:22px;min-height:22px}
+
+/* Phone hero tabs stay on one line. */
+@media(max-width:760px){
+ html body #angles.withPoses{grid-template-columns:repeat(3,minmax(0,1fr)) max-content}
+ html body #angles button{white-space:nowrap;padding-inline:7px}
+ html body #angles button span{white-space:nowrap}
+}
+
+/* Inline note link: a real 44 px target. */
+html body .hero .noteJump{display:inline-block;padding:13px 0;margin:-13px 0;vertical-align:baseline}
+
+/* Inner page header on phones: room between logo, button, My cards and Menu. */
+@media(max-width:760px){
+ #root header.top .wrap{padding-inline:14px;gap:8px}
+ #root header.top .cart-link{padding:8px 6px;margin-left:0}
+ #root header.top .menu{padding:8px 12px}
+}
+@media(max-width:430px){
+ #root header.top .logo .ic{display:none}
+ #root header.top .logo .wm{width:92px}
+}
+@media(max-width:350px){
+ #root header.top .nav-cta{display:none}
+ #root header.top .cart-link{margin-left:auto}
+}
+
+/* Inner pages' sticky phone bar matches the home page: white bar, blue button. */
+#root .mobile-sticky-cta{background:#fffffff5}
+#root .mobile-sticky-cta .btn.volt{background:#1649c7;color:#fff;border-color:#1649c7;border-radius:12px}
+
+/* An open phone menu holds the page still behind it. */
+@media(max-width:760px){html:has(#menu[aria-expanded=true]){overflow:hidden}}
+/* /shop holds its first screen while the sets are drawn, so nothing below jumps. */
+html.shopPage #sets{min-height:100vh;min-height:100svh}
+html.shopPage:not(.shopReady) #sets .note,html.shopPage:not(.shopReady) #giftOptions{visibility:hidden}
+/* Before a photo is chosen the main action is the photo button, so Next stays in place. */
+@media(max-width:760px){#root main.bench:has(>.selected-look) .panel .btn.next{position:static;box-shadow:none}}
+@media(max-width:430px){#root header.top .saved{display:none}}
+#quickset{font-size:12px!important}
+
+/* Third pass: Next sits in a solid white bar across the step; small leftovers. */
+@media(max-width:760px){
+ #root .studio .panel .btn.next{bottom:12px;box-shadow:0 0 0 12px #fff,-48px 0 0 12px #fff,48px 0 0 12px #fff,0 12px 0 12px #fff,-48px 12px 0 12px #fff,48px 12px 0 12px #fff,0 -20px 18px -6px #09193229}
+ #root main.bench:has(>.selected-look) .panel .btn.next{box-shadow:none}
+}
+@media(max-width:430px){#root .studio header.top .cart-link{margin-left:auto}}
+#root .studio a[href^="/shop"],#root .setReview a[href^="/shop"]{display:inline-flex;align-items:center;min-height:44px}
+
+/* Fourth pass. */
+
+/* The hero appears once it is fully drawn: no placeholder frame, no jump. */
+html.js:not(.heroReady) main>.hero{visibility:hidden}
+
+/* Desktop: the header's preview button is always there, on every page. */
+@media(min-width:761px){
+ #navStart[hidden]{display:inline-flex!important;justify-content:center;background:#1649c7;color:#fff;font-weight:750;align-items:center;min-height:44px;border-radius:10px;padding:8px 18px}
+ #navStart[hidden]:hover{background:#0b368e}
+ #root header.top .nav-cta{visibility:visible!important}
+}
+
+/* Stand-alone links under a button keep their own space. */
+#root main p>a:only-child{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:0}
+#root #help p a{padding:11px 0;margin:-11px 0}
+
+/* A card that is still being drawn shows a moving sheen instead of sitting blank. */
+#root [aria-busy=true]:not(button):not(main){position:relative;overflow:hidden}
+#root [aria-busy=true]:not(button):not(main)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#fff0 30%,#ffffff47 50%,#fff0 70%) 0 0/220% 100%;animation:skSheen 1.3s linear infinite}
+@keyframes skSheen{from{background-position:120% 0}to{background-position:-120% 0}}
+@media(prefers-reduced-motion:reduce){#root [aria-busy=true]:not(button):not(main)::after{animation:none;background:#ffffff1f}}
+
+/* Empty My cards: a card with room around each line. */
+#root .empty-state{margin-top:28px;padding:28px 24px;background:#fff;border:1px solid #d3deed;border-radius:18px;max-width:560px;display:grid;justify-items:start;gap:12px}
+#root .empty-state h2{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.02}
+#root .empty-state p{margin:0;color:#364968}
+#root .empty-state .btn{margin-top:6px;background:#1649c7;color:#fff;border-radius:12px}
+#root .empty-state+p,#root .empty-state~p{margin-top:14px}
+
+/* Desktop header: same order and label on every page (links, My cards, Free preview). */
+@media(min-width:761px){
+ #root header.top .cart-link{order:4;margin-left:auto}
+ #root header.top .nav-cta{order:5;margin-left:14px}
+ #root header.top .nav-cta .long{display:none}
+ #root header.top .nav-cta .short{display:inline}
+}
+
+/* Brand font everywhere: these pieces were still set in a system font. */
+#root .trialIntro small,#root .trialIntro p,#root .trialBar label,#root .trialBar button,#root .trialBar a,#root .tryShots button,#root .proofEdit,#root .trialEnd p,#root .trialEnd a,#root .selected-look small,#root .selected-look p,#root .selected-look button{font-family:"DM Sans Variable",DM,Arial,sans-serif}
+.cycleLook button{font-family:DM,Arial,sans-serif}
+#root .sf-proof-card .proofEdit{font-family:"DM Sans Variable",DM,Arial,sans-serif!important}
+
+/* Game Day: the card never shows through reversed while it turns. */
+.gd-side,.gd-side *{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+/* Gift pages: their own three-step plan under the hero. */
+#giftPlan{padding:clamp(34px,5vw,64px) 0;background:#fff;border-block:1px solid #e3e6ea}
+#giftPlan h2{font:900 clamp(32px,5.4vw,56px)/1 Big,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:8px 0 22px;color:#091932}
+#giftPlan ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:gp}
+#giftPlan li{counter-increment:gp;background:#faf9f5;border:1px solid #d8dde6;border-radius:16px;padding:20px 20px 22px}
+#giftPlan li::before{content:"0" counter(gp);display:block;font:900 22px/1 Big,"Arial Narrow",sans-serif;color:#174ace;margin-bottom:10px}
+#giftPlan h3{font-size:19px;line-height:1.25;margin:0 0 6px;color:#091932}
+#giftPlan li p{margin:0;color:#364968;font-size:16px;line-height:1.5}
+#giftPlan .go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:22px;padding:10px 26px;border-radius:12px;background:#1649c7;color:#fff;font-weight:750;text-decoration:none;font-size:17px}
+#giftPlan .go:hover{background:#0b368e}
+#giftPlan .go:focus-visible{outline:3px solid #154bcb;outline-offset:3px}
+@media(max-width:760px){#giftPlan ol{grid-template-columns:1fr;gap:12px}#giftPlan .go{width:100%}}
+/* The turn animation faded the card while rotating it, which flattens the 3D turn and shows the front reversed.
+   Same motion without the fade on the turning element; the fade moves to its parent. */
+@media(prefers-reduced-motion:no-preference){
+ html body .gd-stage[data-scene=flip] .gd-flip,html body .gd-stage[data-scene=card] .gd-flip{animation-name:skTurn}
+ html body .gd-stage[data-scene=flip] .gd-scene,html body .gd-stage[data-scene=card] .gd-scene{animation:skFadeIn .7s ease-out both}
+}
+@keyframes skTurn{0%{transform:translateY(30cqw) rotateY(180deg)}30%{transform:rotateY(180deg)}80%,to{transform:rotateY(360deg)}}
+@keyframes skFadeIn{from{opacity:0}to{opacity:1}}
+
+/* Own-pack proofs page: the last pieces still in a system font. */
+#root .sf-proof-page .extras summary,#root .sf-proof-page .extras label,#root .sf-proof-page .extras p,#root .sf-proof-page .formats button,#root .sf-proof-page .proofWrap small,#root .sf-proof-page .compareProof p,#root .sf-proof-page .compareProof button,#root .sf-proof-page .compareProof button *,#root .sf-proof-page .sf-text-button{font-family:"DM Sans Variable",DM,Arial,sans-serif}

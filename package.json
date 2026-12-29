@@ -1,0 +1,8 @@
+{
+  "name": "stadiumkid-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StadiumKid preview site. Static files, served by Vercel or by server.js.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
