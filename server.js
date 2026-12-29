@@ -20,14 +20,15 @@ const TYPES = {
   mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', wasm: 'application/wasm', onnx: 'application/octet-stream',
 };
 const SHOP = /^\/(shop|hall-of-fame|superstar-set|rookie|birthday|grandparents)$/;
-const STUDIO = /^\/(studio|locker|proofs|cart|checkout|order-status|help|photo-guide|sports|teams|walk-up-song)$/;
-const MOVED = { '/privacy': '/help#privacy', '/terms': '/help#terms', '/delivery': '/help#delivery' };
+const PAGES = { '/studio': 'make.html', '/locker': 'make.html', '/sports': 'designs.html', '/teams': 'teams.html', '/walk-up-song': 'songs.html', '/help': 'help.html', '/photo-guide': 'guide.html' };
+const MOVED = { '/privacy': '/help#privacy', '/terms': '/help#terms', '/delivery': '/help#delivery', '/proofs': '/studio', '/cart': '/studio', '/checkout': '/studio', '/order-status': '/studio' };
 // Never sent to a visitor: this server, the config files and the endpoint's source.
 const PRIVATE = /^\/(server\.js|package(-lock)?\.json|vercel\.json|README\.md|replit\.nix|api\/|node_modules\/)|\/\./i;
 const DAY = 'public, max-age=86400, stale-while-revalidate=604800';
 const CACHE = [
   [/^\/assets\/.*\.woff2$/, 'public, max-age=31536000, immutable'],
-  [/^\/(art|brand|film|audio)\//, DAY],
+  [/^\/(art|brand|film|audio|cards\/(art|kids|pic))\//, DAY],
+  [/^\/cards\/(fonts|logo|tx|six-art|face)\//, 'public, max-age=2592000'],
   [/^\/show\/.*\.(webp|jpg|mp4|m4a|vtt)$/, DAY],
   [/^\/assets\/looks\//, DAY],
   [/^\/(icon\.svg|favicon\.ico|apple-touch-icon\.png)$/, DAY],
@@ -51,7 +52,8 @@ function sendFile(req, res, file, status) {
   res.setHeader('Last-Modified', stamp);
   if (status === 200 && req.headers['if-modified-since'] === stamp) { res.writeHead(304); return res.end(); }
   const head = req.method === 'HEAD';
-  const text = /^(text\/|application\/json|image\/svg)/.test(type);
+  // Text, and the photo tool's large model files, are sent compressed.
+  const text = /^(text\/|application\/json|image\/svg|application\/wasm)/.test(type) || /^(onnx|tflite|binarypb|data)$/.test(ext);
   if (text && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     const key = file + ':' + st.mtimeMs;
     if (!packed.has(key)) packed.set(key, zlib.gzipSync(fs.readFileSync(file)));
@@ -83,14 +85,24 @@ function notFound(req, res) {
 }
 
 function relay(req, res, target) {
-  const headers = { 'accept-encoding': 'identity', 'user-agent': 'stadiumkid-site' };
+  // Ask for a compressed copy of code and model files when the visitor's browser can take one.
+  const zip = !req.headers.range && /\bgzip\b/.test(req.headers['accept-encoding'] || '') && /\.(js|css|wasm|onnx|json|svg)(\?|$)/.test(target);
+  const headers = { 'accept-encoding': zip ? 'gzip' : 'identity', 'user-agent': 'stadiumkid-site' };
   if (req.headers.range) headers.range = req.headers.range;
   const out = https.request(target, { method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers, timeout: 20000 }, up => {
     if (up.statusCode >= 400) { up.resume(); return notFound(req, res); }
-    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag']) {
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag', 'content-encoding']) {
       if (up.headers[h]) res.setHeader(h, up.headers[h]);
     }
+    if (zip) res.setHeader('Vary', 'Accept-Encoding');
     if (!res.getHeader('Cache-Control')) res.setHeader('Cache-Control', DAY);
+    // The other site sends these big files uncompressed, so they are compressed on the way through.
+    if (zip && !up.headers['content-encoding'] && up.statusCode === 200 && req.method !== 'HEAD') {
+      res.removeHeader('content-length');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.writeHead(200);
+      return up.pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    }
     res.writeHead(up.statusCode);
     up.pipe(res);
   });
@@ -125,7 +137,7 @@ http.createServer((req, res) => {
   const file = path.join(ROOT, p === '/' ? 'index.html' : p);
   if (file.startsWith(ROOT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return sendFile(req, res, file, 200);
   if (SHOP.test(p)) return sendFile(req, res, path.join(ROOT, 'index.html'), 200);
-  if (STUDIO.test(p)) return sendFile(req, res, path.join(ROOT, 'studio.html'), 200);
+  if (PAGES[p]) return sendFile(req, res, path.join(ROOT, PAGES[p]), 200);
   if (p === '/show/unboxing.mp4') return relay(req, res, FILM);
   if (/^\/(assets|models|players)\//.test(p)) {
     // If this copy is ever the main site itself, there is nowhere else to ask.
